@@ -4,6 +4,12 @@
 
 ---
 
+## 🚀 Live Demo
+
+🔗 **Live Application:** [https://flam-task-gamma.vercel.app/](https://flam-task-gamma.vercel.app/)
+
+---
+
 ## 📌 Overview
 
 Calling an AI model is straightforward; turning unpredictable, unstructured LLM outputs into a reliable, stateful UI with graceful failure handling is what separates production software from simple demos. 
