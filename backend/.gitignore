@@ -1,0 +1,12 @@
+# Environment variables (CRITICAL: Secret API Keys)
+.env
+.env.local
+.env.*.local
+*.env
+
+# Dependencies
+node_modules/
+
+# Logs & OS files
+*.log
+.DS_Store

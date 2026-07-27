@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply min-h-screen font-sans bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300;
+  }
+}
+
+/* Custom 3D Card Flip Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Rich Dark Mode Card Elevations & Borders */
+.dark body {
+  background-color: #030712 !important; /* Extremely rich deep dark obsidian slate */
+  color: #f9fafb !important;
+}
+
+.dark .bg-white {
+  background-color: #111827 !important; /* Deep dark slate card container */
+  border-color: #1f2937 !important;
+  color: #f9fafb !important;
+}
+
+.dark .bg-slate-50 {
+  background-color: #030712 !important;
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: #f9fafb !important;
+}
+
+.dark .text-slate-600,
+.dark .text-slate-500 {
+  color: #9ca3af !important;
+}
+
+.dark .border-slate-200,
+.dark .border-slate-100 {
+  border-color: #1f2937 !important;
+}

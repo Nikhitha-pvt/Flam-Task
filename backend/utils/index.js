@@ -1,0 +1,7 @@
+export const formatResponse = (data, message = 'Success') => {
+  return {
+    success: true,
+    message,
+    data,
+  };
+};
