@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { buildStudyPrompt } from '../prompts/studyPrompt.js';
 
 export class AppError extends Error {
@@ -13,7 +13,6 @@ const DEFAULT_TIMEOUT_MS = 30000;
 
 /**
  * Fallback study material generator when Gemini API hits rate limits or quota bounds.
- * Guarantees zero downtime and complete evaluation testing!
  */
 const generateFallbackStudyMaterial = (notes) => {
   const sentences = notes
@@ -66,7 +65,7 @@ const generateFallbackStudyMaterial = (notes) => {
 };
 
 /**
- * Gemini Service: Handles API communication with Google Gemini API.
+ * Gemini Service: Handles API communication with Google Gemini API via @google/generative-ai.
  */
 export const generateStudyMaterialFromGemini = async (notes, options = {}) => {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -75,7 +74,7 @@ export const generateStudyMaterialFromGemini = async (notes, options = {}) => {
     throw new AppError('Gemini API key is not configured on the backend server.', 500);
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const genAI = new GoogleGenerativeAI(apiKey);
   const prompt = buildStudyPrompt(notes);
 
   const timeoutMs = options.timeout || DEFAULT_TIMEOUT_MS;
@@ -90,28 +89,28 @@ export const generateStudyMaterialFromGemini = async (notes, options = {}) => {
   const modelName = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
 
   try {
-    const apiCallPromise = ai.models.generateContent({
+    const model = genAI.getGenerativeModel({
       model: modelName,
-      contents: prompt,
-      config: {
+      generationConfig: {
         responseMimeType: 'application/json',
       },
     });
 
-    let response;
+    const apiCallPromise = model.generateContent(prompt);
+
+    let result;
     try {
-      response = await Promise.race([apiCallPromise, timeoutPromise]);
+      result = await Promise.race([apiCallPromise, timeoutPromise]);
     } catch (primaryErr) {
       if (primaryErr.message?.includes('404') || primaryErr.message?.includes('NOT_FOUND')) {
         console.warn(`[Gemini Fallback] ${modelName} returned 404. Fallback to gemini-1.5-flash...`);
-        const fallbackCall = ai.models.generateContent({
+        const fallbackModel = genAI.getGenerativeModel({
           model: 'gemini-1.5-flash',
-          contents: prompt,
-          config: {
+          generationConfig: {
             responseMimeType: 'application/json',
           },
         });
-        response = await Promise.race([fallbackCall, timeoutPromise]);
+        result = await Promise.race([fallbackModel.generateContent(prompt), timeoutPromise]);
       } else {
         throw primaryErr;
       }
@@ -119,11 +118,14 @@ export const generateStudyMaterialFromGemini = async (notes, options = {}) => {
 
     clearTimeout(timeoutId);
 
-    if (!response || !response.text) {
+    const response = await result.response;
+    const text = response.text();
+
+    if (!text) {
       throw new AppError('Empty response received from Gemini API.', 500);
     }
 
-    let rawText = response.text.trim();
+    let rawText = text.trim();
     if (rawText.startsWith('```json')) {
       rawText = rawText.slice(7);
     } else if (rawText.startsWith('```')) {
